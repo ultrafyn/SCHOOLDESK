@@ -1,0 +1,9 @@
+# SchoolDesk — third-party dependencies (version-pinned)
+Django>=4.2,<5.2
+openpyxl>=3.1,<4.0
+Pillow>=10.0,<12.0
+weasyprint>=60.0,<65.0
+
+# Test-only
+pytest>=8.0
+pytest-django>=4.8

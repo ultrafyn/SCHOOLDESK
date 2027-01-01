@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Review — SchoolDesk{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h2>Review: {{ state.filename }}</h2>
+    <p>Term <strong>{{ state.term }}</strong> ·
+       Academic year <strong>{{ state.academic_year }}</strong></p>
+
+    <h3>What we found</h3>
+    {% if state.parsed_summary.rows %}
+    <table class="data">
+        <thead><tr><th>Sheet / Class</th><th>Students</th><th>Subjects</th></tr></thead>
+        <tbody>
+        {% for r in state.parsed_summary.rows %}
+            <tr>
+                <td>{{ r.sheet }} {% if r.class_name %}({{ r.class_name }}){% endif %}</td>
+                <td>{{ r.student_count }}</td>
+                <td>{{ r.subjects|join:", "|default:"—" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No data found.</p>
+    {% endif %}
+
+    {% if state.parsed_summary.errors %}
+    <h3>Parse errors</h3>
+    <ul>
+        {% for e in state.parsed_summary.errors %}
+        <li>row {{ e.row }}, col {{ e.column }}: {{ e.message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+
+<form method="post" action="{% if state.saved_paths %}{% url 'results:upload_cumulative_confirm' %}{% else %}{% url 'results:upload_confirm' %}{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="imported_by" value="{{ state.imported_by|default:'' }}">
+
+    {% if validation.auto_fixes %}
+    <div class="card">
+        <h3>Auto-corrections ({{ validation.auto_fixes|length }})</h3>
+        <p>We will apply these automatically. Untick any you'd like to keep as-is.</p>
+        <table class="data issues">
+            <thead>
+                <tr><th>Apply?</th><th>From</th><th>To</th><th>Confidence</th></tr>
+            </thead>
+            <tbody>
+            {% for i in validation.auto_fixes %}
+                <tr>
+                    <td><input type="checkbox" name="auto_accept_{{ i.raw_value }}" value="1" checked></td>
+                    <td>{{ i.raw_value }}</td>
+                    <td>{{ i.suggested_value }}</td>
+                    <td class="confidence">{{ i.confidence }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if validation.suggestions %}
+    <div class="card">
+        <h3>Suggestions to review ({{ validation.suggestions|length }})</h3>
+        <p>Pick a decision for each row. The default is "Accept".</p>
+        <table class="data issues">
+            <thead>
+                <tr><th>Decision</th><th>From</th><th>Suggested</th><th>Confidence</th></tr>
+            </thead>
+            <tbody>
+            {% for i in validation.suggestions %}
+                <tr>
+                    <td>
+                        <select name="decision_{{ i.raw_value }}">
+                            <option value="accept" selected>Accept</option>
+                            <option value="reject">Reject</option>
+                        </select>
+                    </td>
+                    <td>{{ i.raw_value }}</td>
+                    <td>
+                        <input type="text" name="chosen_{{ i.raw_value }}" value="{{ i.suggested_value }}">
+                    </td>
+                    <td class="confidence">{{ i.confidence }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if validation.blocks %}
+    <div class="card" style="border-left: 4px solid #b02a37;">
+        <h3 style="color:#721c24">Blocking issues ({{ validation.blocks|length }})</h3>
+        <p>These need a decision. Default for each row is <strong>Use as new subject</strong>
+           (the typed name will be added to your Subject catalog). Change a row to
+           <strong>Skip row</strong> if you'd rather drop those scores entirely.</p>
+        <table class="data issues">
+            <thead>
+                <tr><th>Decision</th><th>Kind</th><th>From</th><th>Suggested / chosen name</th><th>Detail</th></tr>
+            </thead>
+            <tbody>
+            {% for i in validation.blocks %}
+                <tr>
+                    <td>
+                        <select name="decision_{{ i.raw_value }}">
+                            <option value="accept" selected>Use as new subject</option>
+                            <option value="reject">Skip row</option>
+                        </select>
+                    </td>
+                    <td>{{ i.kind }}</td>
+                    <td>{{ i.raw_value }}</td>
+                    <td>
+                        <input type="text" name="chosen_{{ i.raw_value }}"
+                               value="{{ i.suggested_value|default:i.raw_value }}"
+                               placeholder="Type the subject name to use">
+                    </td>
+                    <td>{{ i.detail }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <p>
+        <button type="submit" class="btn btn-primary">
+            Confirm import
+        </button>
+        <a href="{% url 'results:upload_form' %}" class="btn">Cancel</a>
+    </p>
+</form>
+
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{{ student.full_name }}</h2>
+    <p>
+        <strong>Class:</strong> {{ student.class_name }} ·
+        <strong>Admission #:</strong> {{ student.admission_no }}
+    </p>
+    {% if student.sex %}<p><strong>Sex:</strong> {{ student.get_sex_display }}</p>{% endif %}
+    {% if student.date_of_birth %}<p><strong>Date of Birth:</strong> {{ student.date_of_birth|date:"Y-m-d" }}</p>{% endif %}
+
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'results:student_report' student.pk %}" class="btn btn-primary">View Report Card</a>
+        <a href="{% url 'results:student_list' %}" class="btn">Back to students</a>
+    </div>
+</div>
+{% endblock %}

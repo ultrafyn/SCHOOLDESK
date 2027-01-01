@@ -1,0 +1,1 @@
+"""Reporting service — computes grade/position/remark per student."""

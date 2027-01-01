@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Grade Bands — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Grade Bands</h2>
+    <p style="color:#666;">Map a score range to a letter grade and remark. Position 1 is the best.</p>
+    <p><a href="{% url 'results:grade_band_new' %}" class="btn btn-primary">Add grade band</a></p>
+    <table class="data">
+        <thead>
+            <tr><th>Position</th><th>Letter</th><th>Min</th><th>Max</th><th>Remark</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for b in bands %}
+            <tr>
+                <td>{{ b.position_in_ranking }}</td>
+                <td>{{ b.letter }}</td>
+                <td>{{ b.min_score }}</td>
+                <td>{{ b.max_score }}</td>
+                <td>{{ b.remark }}</td>
+                <td>
+                    <a href="{% url 'results:grade_band_edit' b.pk %}" class="btn btn-small">Edit</a>
+                    <form method="post" action="{% url 'results:grade_band_delete' b.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small btn-danger" onclick="return confirm('Delete grade band {{ b.letter }}?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No grade bands yet. <a href="{% url 'results:grade_band_new' %}">Add one</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p style="margin-top:1rem;"><a href="{% url 'results:school_settings' %}" class="btn">Back to settings</a></p>
+</div>
+{% endblock %}

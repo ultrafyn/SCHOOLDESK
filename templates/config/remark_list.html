@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Remark Templates — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Remark Templates</h2>
+    <p style="color:#666;">Form-master and principal remarks are chosen by the student's average falling inside the configured range.</p>
+    <p><a href="{% url 'results:remark_new' %}" class="btn btn-primary">Add remark</a></p>
+    <table class="data">
+        <thead>
+            <tr><th>Role</th><th>Min avg</th><th>Max avg</th><th>Remark</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+            <tr>
+                <td>{{ r.get_role_display }}</td>
+                <td>{{ r.min_average }}</td>
+                <td>{{ r.max_average }}</td>
+                <td>{{ r.remark_text }}</td>
+                <td>
+                    <a href="{% url 'results:remark_edit' r.pk %}" class="btn btn-small">Edit</a>
+                    <form method="post" action="{% url 'results:remark_delete' r.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small btn-danger" onclick="return confirm('Delete this remark?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No remarks yet. <a href="{% url 'results:remark_new' %}">Add one</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p style="margin-top:1rem;"><a href="{% url 'results:school_settings' %}" class="btn">Back to settings</a></p>
+</div>
+{% endblock %}

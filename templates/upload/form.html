@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Upload Results — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Upload results</h2>
+    <p>Pick the Excel file (Format A — one subject per file) and confirm the term and academic year.</p>
+
+    <form method="post" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+
+        <label for="file">Excel file (.xlsx)</label>
+        <div class="dropzone" id="dropzone">
+            <input type="file" name="file" id="file" accept=".xlsx" required style="display:none">
+            <p>Drop your <code>.xlsx</code> here or click to choose</p>
+            <p id="filename-display"></p>
+        </div>
+
+        <div class="form-row" style="margin-top:1rem">
+            <div>
+                <label for="class_name">Class</label>
+                <select name="class_name" id="class_name" required>
+                    {% for value, label in class_choices %}
+                        <option value="{{ value }}" {% if value == default_class %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="term">Term</label>
+                <select name="term" id="term">
+                    <option value="1" {% if default_term == "1" %}selected{% endif %}>First</option>
+                    <option value="2" {% if default_term == "2" %}selected{% endif %}>Second</option>
+                    <option value="3" {% if default_term == "3" %}selected{% endif %}>Third</option>
+                </select>
+            </div>
+            <div>
+                <label for="academic_year">Academic year</label>
+                <input type="text" name="academic_year" id="academic_year"
+                       value="{{ default_year }}" placeholder="YYYY/YYYY" required>
+            </div>
+            <div>
+                <label for="imported_by">Imported by (optional)</label>
+                <input type="text" name="imported_by" id="imported_by" placeholder="e.g. Exam Officer">
+            </div>
+        </div>
+
+        <p style="margin-top:1rem">
+            <button type="submit" class="btn btn-primary">Upload and validate</button>
+            <a class="btn btn-secondary" href="{% url 'results:upload_cumulative_form' %}">Upload cumulative term files</a>
+        </p>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const dz = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file");
+    const name = document.getElementById("filename-display");
+    dz.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+        name.textContent = fileInput.files[0] ? fileInput.files[0].name : "";
+    });
+    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault(); dz.classList.add("dragover");
+    }));
+    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault(); dz.classList.remove("dragover");
+    }));
+    dz.addEventListener("drop", e => {
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            name.textContent = e.dataTransfer.files[0].name;
+        }
+    });
+})();
+</script>
+{% endblock %}

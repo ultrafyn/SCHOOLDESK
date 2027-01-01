@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if band %}Edit grade band {{ band.letter }}{% else %}Add grade band{% endif %} — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{% if band %}Edit grade band {{ band.letter }}{% else %}Add grade band{% endif %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>Letter<br>
+                <input type="text" name="letter" value="{{ band.letter|default_if_none:'' }}" required maxlength="2" style="width:80px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Min score (inclusive)<br>
+                <input type="number" name="min_score" value="{{ band.min_score|default:0 }}" min="0" max="100" required style="width:100px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Max score (inclusive)<br>
+                <input type="number" name="max_score" value="{{ band.max_score|default:100 }}" min="0" max="100" required style="width:100px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Remark<br>
+                <input type="text" name="remark" value="{{ band.remark|default_if_none:'' }}" required maxlength="60" style="width:100%; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Position in ranking (1 is best)<br>
+                <input type="number" name="position_in_ranking" value="{{ band.position_in_ranking|default:1 }}" min="1" required style="width:100px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'results:grade_band_list' %}" class="btn">Cancel</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

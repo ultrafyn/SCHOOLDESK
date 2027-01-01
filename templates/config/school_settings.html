@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}School Settings — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>School Settings</h2>
+    <p style="color:#666;">Configure the school's details, term, and academic year. The school name is fixed.</p>
+    <form method="post">
+        {% csrf_token %}
+        <p><strong>School name:</strong> {{ school.school_name }} <small>(fixed)</small></p>
+        <p>
+            <label>Motto<br>
+                <input type="text" name="motto" value="{{ school.motto }}" maxlength="200" style="width:100%; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Address<br>
+                <input type="text" name="address" value="{{ school.address }}" maxlength="200" style="width:100%; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>LGA (Local Government Area)<br>
+                <input type="text" name="lga" value="{{ school.lga }}" maxlength="100" style="width:100%; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Term<br>
+                <select name="term" style="padding:0.4rem;">
+                    <option value="1" {% if school.term == "1" %}selected{% endif %}>First</option>
+                    <option value="2" {% if school.term == "2" %}selected{% endif %}>Second</option>
+                    <option value="3" {% if school.term == "3" %}selected{% endif %}>Third</option>
+                </select>
+            </label>
+        </p>
+        <p>
+            <label>Academic year (YYYY/YYYY)<br>
+                <input type="text" name="academic_year" value="{{ school.academic_year }}" maxlength="9" pattern="\d{4}/\d{4}" style="padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+        <p><strong>School logo:</strong><br>
+            <img src="{{ school.logo.url }}" alt="AUGMAT school logo" style="max-width:180px; max-height:180px;">
+            <small>(fixed)</small>
+        </p>
+
+        <h3 style="margin-top: 1.5rem;">Report-card header</h3>
+        <p style="color:#666; font-size:0.85rem;">These four fields appear in the AUGMAT-style header grid on every report card.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <p>
+                <label>Term ending date<br>
+                    <input type="date" name="term_ending_date" value="{{ school.term_ending_date|date:'Y-m-d' }}" style="padding:0.4rem; width:100%;">
+                </label>
+            </p>
+            <p>
+                <label>Next term begins<br>
+                    <input type="date" name="next_term_begins" value="{{ school.next_term_begins|date:'Y-m-d' }}" style="padding:0.4rem; width:100%;">
+                </label>
+            </p>
+            <p>
+                <label>Average age of class (years)<br>
+                    <input type="number" step="0.1" min="0" max="40" name="average_age_of_class" value="{{ school.average_age_of_class|default_if_none:'' }}" style="padding:0.4rem; width:100%;">
+                </label>
+            </p>
+            <p>
+                <label>No. of pupils in class<br>
+                    <input type="number" min="0" step="1" name="no_of_pupils_in_class" value="{{ school.no_of_pupils_in_class|default_if_none:'' }}" style="padding:0.4rem; width:100%;">
+                </label>
+            </p>
+        </div>
+
+        <p>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </p>
+    </form>
+</div>
+
+<div class="card">
+    <h3>More configuration</h3>
+    <ul>
+        <li><a href="{% url 'results:grade_band_list' %}">Grade Bands</a> — score → letter grade mapping</li>
+        <li><a href="{% url 'results:remark_list' %}">Remark Templates</a> — form-master & principal remarks</li>
+        <li><a href="{% url 'results:subject_list' %}">Subject Catalog</a> — subjects taught, with display order</li>
+        <li><a href="{% url 'results:class_settings' %}">Class Profiles</a> — per-class average-age override</li>
+    </ul>
+</div>
+{% endblock %}

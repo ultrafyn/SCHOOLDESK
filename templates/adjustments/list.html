@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Adjustments — {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Report card adjustments</h2>
+    <p>
+        <strong>{{ student.full_name }}</strong> · {{ student.class_name }} · Term {{ term }} · {{ academic_year }}
+    </p>
+
+    <form method="get" style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: end; flex-wrap: wrap;">
+        <div>
+            <label style="display:block; font-size:0.85rem; color:#666;">Term</label>
+            <select name="term" style="padding:0.3rem;">
+                {% for v, label in term_choices %}
+                    <option value="{{ v }}" {% if v == term %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="display:block; font-size:0.85rem; color:#666;">Academic year</label>
+            <input type="text" name="academic_year" value="{{ academic_year }}" style="padding:0.3rem;">
+        </div>
+        <button type="submit" class="btn">Show</button>
+    </form>
+
+    <p>
+        These overrides take precedence over the auto-computed grade letter,
+        subject position, and overall remarks on the report card.
+    </p>
+
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Kind</th>
+                <th>Value</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in adjustments %}
+            <tr>
+                <td>{% if a.subject %}{{ a.subject.name }}{% else %}<em>(overall)</em>{% endif %}</td>
+                <td>{{ a.get_kind_display }}</td>
+                <td><code>{{ a.value }}</code></td>
+                <td>
+                    <a href="{% url 'results:adjustment_edit' student.id a.pk %}?term={{ term }}&academic_year={{ academic_year }}" class="btn btn-small">Edit</a>
+                    <form method="post" action="{% url 'results:adjustment_delete' student.id a.pk %}?term={{ term }}&academic_year={{ academic_year }}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small" onclick="return confirm('Delete this override?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4"><em>No overrides set — auto-computed values will be used.</em></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{% url 'results:adjustment_new' student.id %}?term={{ term }}&academic_year={{ academic_year }}&kind=grade" class="btn btn-primary">+ Add grade override</a>
+        <a href="{% url 'results:adjustment_new' student.id %}?term={{ term }}&academic_year={{ academic_year }}&kind=position" class="btn">+ Add position override</a>
+        <a href="{% url 'results:adjustment_new' student.id %}?term={{ term }}&academic_year={{ academic_year }}&kind=form_master_remark" class="btn">+ Add form-master remark</a>
+        <a href="{% url 'results:adjustment_new' student.id %}?term={{ term }}&academic_year={{ academic_year }}&kind=principal_remark" class="btn">+ Add principal remark</a>
+    </div>
+
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'results:student_report' student.id %}?term={{ term }}&academic_year={{ academic_year }}" class="btn">View report card</a>
+        <a href="{% url 'results:student_detail' student.id %}" class="btn">Back to student</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{% if row %}Edit remark{% else %}Add remark{% endif %} — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{% if row %}Edit remark{% else %}Add remark{% endif %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>Role<br>
+                <select name="role" style="padding:0.4rem;">
+                    <option value="form_master" {% if row.role == "form_master" %}selected{% endif %}>Form Master</option>
+                    <option value="principal" {% if row.role == "principal" %}selected{% endif %}>Principal</option>
+                </select>
+            </label>
+        </p>
+        <p>
+            <label>Min average (inclusive)<br>
+                <input type="number" name="min_average" value="{{ row.min_average|default:0 }}" min="0" max="100" required style="width:100px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Max average (inclusive)<br>
+                <input type="number" name="max_average" value="{{ row.max_average|default:100 }}" min="0" max="100" required style="width:100px; padding:0.4rem;">
+            </label>
+        </p>
+        <p>
+            <label>Remark text<br>
+                <textarea name="remark_text" rows="3" required maxlength="1000" style="width:100%; padding:0.4rem;">{{ row.remark_text|default_if_none:'' }}</textarea>
+            </label>
+        </p>
+        <p>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'results:remark_list' %}" class="btn">Cancel</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

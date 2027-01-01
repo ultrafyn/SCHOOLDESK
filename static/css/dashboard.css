@@ -1,0 +1,49 @@
+/* Dashboard class grid — 9 tiles, one per canonical class level.
+   Each tile shows the class name, student count, and 3 action buttons
+   (Upload / Print / View). The grid collapses to single column on
+   narrow screens via `auto-fit + minmax`. */
+
+.class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220pt, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.class-tile {
+    border: 0.6pt solid #c8d0dc;
+    border-radius: 4pt;
+    padding: 8pt 10pt;
+    background: #fafbff;
+    display: flex;
+    flex-direction: column;
+    gap: 4pt;
+}
+
+.class-tile .class-name {
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.4pt;
+    color: #0b4a8f;
+}
+
+.class-tile .class-count {
+    font-size: 9pt;
+    color: #555;
+}
+
+.class-tile .class-actions {
+    display: flex;
+    gap: 4pt;
+    margin-top: 2pt;
+    flex-wrap: wrap;
+}
+
+.class-tile .class-actions .btn {
+    font-size: 8pt;
+    padding: 3pt 8pt;
+}
+
+@media print {
+    .class-grid { display: none; }
+}

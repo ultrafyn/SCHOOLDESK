@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load class_utils %}
+{% block title %}Dashboard — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Welcome{% if school.school_name %} to {{ school.school_name }}{% endif %}</h2>
+    <p>Current term: <strong>{{ school.term }}</strong> ·
+       Academic year: <strong>{{ school.academic_year }}</strong></p>
+</div>
+
+<div class="card">
+    <h3>Classes — {{ school.academic_year }} · Term {{ school.term }}</h3>
+    <p class="hint">Click any class to upload results, print all reports, or view its students.</p>
+    <div class="class-grid">
+        {% for c in school_classes %}
+        <div class="class-tile">
+            <div class="class-name">{{ class_display|get_item:c|default:c }}</div>
+            <div class="class-count">
+                {{ class_counts|get_item:c|default:0 }} student{{ class_counts|get_item:c|pluralize }}
+            </div>
+            <div class="class-actions">
+                <a class="btn btn-small btn-primary"
+                   href="{% url 'results:upload_form' %}?class_name={{ c|urlencode }}">
+                   Upload
+                </a>
+                <a class="btn btn-small"
+                   href="{% url 'results:print_all' %}?class_name={{ c|urlencode }}">
+                   Print
+                </a>
+                <a class="btn btn-small"
+                   href="{% url 'results:student_list' %}?class={{ c|urlencode }}">
+                   View
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h3>Recent imports</h3>
+    {% if recent_imports %}
+    <table class="data">
+        <thead><tr><th>File</th><th>When</th><th>Students</th><th>Scores</th><th>Status</th><th>Delete</th></tr></thead>
+        <tbody>
+            {% for j in recent_imports %}
+            <tr>
+                <td>{{ j.source_filename }}</td>
+                <td>{{ j.imported_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ j.student_count }}</td>
+                <td>{{ j.score_count }}</td>
+                <td>{{ j.status }}</td>
+                <td>
+                    <form action="{% url 'results:delete_import' j.id %}" method="post" style="display:inline">
+                        {% csrf_token %}
+                        <button class="btn btn-small btn-danger" type="submit" onclick="return confirm('Delete this import and its imported results? This will remove scores and any students created only by this import.');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No imports yet. <a href="{% url 'results:upload_form' %}">Upload your first file</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Quick actions</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        <a href="{% url 'results:upload_form' %}" class="btn btn-primary">Upload results</a>
+        <a href="{% url 'results:student_list' %}" class="btn">View students</a>
+        <a href="{% url 'results:print_all' %}" class="btn">Print all reports</a>
+    </div>
+</div>
+{% endblock %}

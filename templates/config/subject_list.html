@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Subject Catalog — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Subject Catalog</h2>
+    <p style="color:#666;">Subjects taught at the school, with display order on the report card.</p>
+    <p><a href="{% url 'results:subject_new' %}" class="btn btn-primary">Add subject</a></p>
+
+    <details style="margin:1rem 0; padding:0.75rem; border:1px solid #ddd; border-radius:6px; background:#fafafa;">
+        <summary style="cursor:pointer; font-weight:600;">Import subjects from an Excel file</summary>
+        <p style="color:#666; margin-top:0.5rem;">
+            Pick an .xlsx file (Format A) to extract subject names into the
+            catalog. Subjects already in the catalog are left alone. You can
+            also reuse the file most recently uploaded via
+            <a href="{% url 'results:upload_form' %}">/upload/</a>.
+        </p>
+        <form method="post" enctype="multipart/form-data"
+              action="{% url 'results:subject_import_upload' %}"
+              style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            {% csrf_token %}
+            <input type="file" name="file" accept=".xlsx">
+            <button type="submit" name="action" value="upload" class="btn">
+                Upload &amp; scan
+            </button>
+            <button type="submit" name="action" value="use_last" class="btn">
+                Use most recently uploaded file
+            </button>
+        </form>
+    </details>
+
+    <table class="data">
+        <thead>
+            <tr><th>Order</th><th>Name</th><th>Code</th><th>Section</th><th>Active</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for s in subjects %}
+            <tr>
+                <td>{{ s.ordering.display_order|default:"—" }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.code|default:"—" }}</td>
+                <td>{{ s.get_section_display }}</td>
+                <td>{% if s.ordering.is_active %}✓{% else %}—{% endif %}</td>
+                <td>
+                    <a href="{% url 'results:subject_edit' s.pk %}" class="btn btn-small">Edit</a>
+                    <form method="post" action="{% url 'results:subject_delete' s.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small btn-danger" onclick="return confirm('Delete subject {{ s.name }}?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No subjects yet. <a href="{% url 'results:subject_new' %}">Add one</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p style="margin-top:1rem;"><a href="{% url 'results:school_settings' %}" class="btn">Back to settings</a></p>
+</div>
+{% endblock %}

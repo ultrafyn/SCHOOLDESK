@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{% if adjustment.pk %}Edit{% else %}New{% endif %} adjustment — {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>{% if adjustment.pk %}Edit{% else %}New{% endif %} adjustment</h2>
+    <p>
+        <strong>{{ student.full_name }}</strong> · {{ student.class_name }} · Term {{ term }} · {{ academic_year }}
+    </p>
+
+    <form method="post" style="max-width: 480px;">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 0.75rem;">
+            <label style="display:block; font-size:0.85rem; color:#666;">Kind</label>
+            <select name="kind" id="kind-select" style="padding:0.3rem; width: 100%;">
+                {% for v, label in kind_choices %}
+                    <option value="{{ v }}" {% if v == adjustment.kind %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;" id="subject-row">
+            <label style="display:block; font-size:0.85rem; color:#666;">Subject</label>
+            <select name="subject" style="padding:0.3rem; width: 100%;">
+                <option value="">— overall (no subject) —</option>
+                {% for s in subjects %}
+                    <option value="{{ s.pk }}" {% if adjustment.subject_id == s.pk %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+            <small style="color:#666;">Required for grade and position adjustments.</small>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+            <label style="display:block; font-size:0.85rem; color:#666;" id="value-label">Value</label>
+            <input type="text" name="value" value="{{ adjustment.value }}" style="padding:0.3rem; width: 100%;">
+            <small style="color:#666;" id="value-hint">
+                Grade: A, B, C, D, or E. Position: positive integer. Remark: any text.
+            </small>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'results:adjustment_list' student.id %}?term={{ term }}&academic_year={{ academic_year }}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Subject row is only meaningful for grade/position adjustments.
+(function () {
+    var kindSel = document.getElementById('kind-select');
+    var subjectRow = document.getElementById('subject-row');
+    function sync() {
+        var k = kindSel.value;
+        var needsSubject = (k === 'grade' || k === 'position');
+        subjectRow.style.display = needsSubject ? 'block' : 'none';
+    }
+    kindSel.addEventListener('change', sync);
+    sync();
+})();
+</script>
+{% endblock %}

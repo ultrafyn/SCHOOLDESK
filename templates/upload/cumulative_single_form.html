@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Upload Cumulative Workbook (single file) — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Upload cumulative results — single workbook</h2>
+    <p>Upload the year-end workbook (<code>CUMMULATIVE.xlsx</code>). The workbook holds
+       one sheet per class with 1st/2nd/3rd-term totals pre-aggregated per subject.
+       We extract every class, import all three terms in one pass, and unlock the
+       <strong>year-end / cumulative</strong> report view.</p>
+
+    <form method="post" enctype="multipart/form-data" id="upload-cumulative-single-form">
+        {% csrf_token %}
+
+        <div class="form-row" style="margin-top:1rem">
+            <div>
+                <label for="file">Cumulative workbook (.xlsx)</label>
+                <input type="file" name="file" id="file" accept=".xlsx" required>
+            </div>
+            <div>
+                <label for="academic_year">Academic year</label>
+                <input type="text" name="academic_year" id="academic_year"
+                       value="{{ default_year }}" placeholder="YYYY/YYYY" required>
+            </div>
+            <div>
+                <label for="imported_by">Imported by (optional)</label>
+                <input type="text" name="imported_by" id="imported_by" placeholder="e.g. Exam Officer">
+            </div>
+        </div>
+
+        <p style="margin-top:1rem">
+            <button type="submit" class="btn btn-primary">Upload cumulative workbook</button>
+        </p>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Import Subjects — SchoolDesk{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Import Subjects from Excel</h2>
+    <p style="color:#666;">
+        File: <strong>{{ state.source }}</strong>. {{ new_subjects|length }} new
+        subject{{ new_subjects|length|pluralize }} found;
+        {{ already_in_catalog|length }} already in catalog
+        {% if duplicates_in_file %}
+            ({{ duplicates_in_file|length }} duplicate{{ duplicates_in_file|length|pluralize }} within the file)
+        {% endif %}
+        .
+    </p>
+
+    <form method="post" action="{% url 'results:subject_import_preview' %}">
+        {% csrf_token %}
+
+        {% if new_subjects %}
+        <h3>New subjects (will be added)</h3>
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Import</th>
+                    <th>Name</th>
+                    <th>Section</th>
+                    <th>Display order</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in new_subjects %}
+                <tr>
+                    <td>
+                        <input type="checkbox"
+                               name="include_{{ s.name }}"
+                               {% if s.checked %}checked{% endif %}>
+                    </td>
+                    <td>{{ s.name }}</td>
+                    <td>
+                        <select name="section_{{ s.name }}">
+                            <option value="core"     {% if s.section == "core" %}selected{% endif %}>Core</option>
+                            <option value="elective" {% if s.section == "elective" %}selected{% endif %}>Elective</option>
+                            <option value="vocational" {% if s.section == "vocational" %}selected{% endif %}>Vocational</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="order_{{ s.name }}"
+                               value="{{ s.display_order }}" style="width:6rem;">
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="margin-top:1rem;">
+            <strong>No new subjects to add.</strong>
+            {% if already_in_catalog %}
+                All subjects found in this file are already in your catalog.
+            {% endif %}
+        </p>
+        {% endif %}
+
+        {% if already_in_catalog %}
+        <h3 style="margin-top:1.5rem; color:#666;">Already in catalog (left alone)</h3>
+        <p style="color:#666;">
+            {% for n in already_in_catalog %}{{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+
+        {% if duplicates_in_file %}
+        <h3 style="margin-top:1.5rem; color:#666;">Duplicate names in file (counted once)</h3>
+        <p style="color:#666;">
+            {% for n in duplicates_in_file %}{{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+
+        <div style="margin-top:1.5rem;">
+            {% if new_subjects %}
+            <button type="submit" class="btn btn-primary">
+                Import selected subjects
+            </button>
+            {% endif %}
+            <a href="{% url 'results:subject_list' %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
